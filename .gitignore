@@ -1,0 +1,11 @@
+# Ignora arquivos de sistema e credenciais
+.git
+.env
+venv
+__pycache__
+*.pyc
+config/
+logs/
+tests/
+docker-compose.yaml
+README.md
