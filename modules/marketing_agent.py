@@ -114,21 +114,27 @@ def drafting_node(state: AgentState) -> dict:
         return {"email_draft": "LOW SCORE - SKIPPED", "email_subject": "N/A"}
         
     print(f"✍️ [Drafting] {state['company_name']}")
-    
+    sender_name = "Alex Mendes"  # Seu nome
+    sender_company = "Alex Data Solutions" # Sua empresa
     prompt = ChatPromptTemplate.from_messages([
-        ("human", """Role: B2B Copywriter.
+        ("human", f"""Atue como um Copywriter B2B Sênior (Framework AIDA).
         
-        Write a short cold email (English).
-        Context: {analysis_report}
-        Pain Points: {pain_points}
-        Lead: {lead_name} @ {company_name}
-        
-        OUTPUT JSON ONLY:
-        {{
-            "subject": "<subject line>",
-            "body": "<email body>"
-        }}
-        """)
+        VOCÊ: {sender_name} da empresa {sender_company}.
+        LEAD: {{lead_name}} da {{company_name}}.
+        DORES IDENTIFICADAS: {{pain_points}}
+        CONTEXTO: {{analysis_report}}
+
+        TAREFA:
+        Escreva um email de prospecção fria (Cold Email) em PORTUGUÊS DO BRASIL.
+        O tom deve ser profissional, direto e consultivo (não vendedor chato).
+        Use no máximo 100 palavras.
+        Já inclua a assinatura com "{sender_name}".
+
+        RETORNE APENAS JSON VÁLIDO:
+        {{{{
+          "subject": "Assunto magnético (em PT-BR)",
+          "body": "Corpo do email formatado (em PT-BR)"
+        }}}}""")
     ])
     
     try:
