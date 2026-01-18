@@ -20,7 +20,7 @@ class Config:
     MAX_CONCURRENT = int(os.getenv("MAX_CONCURRENT_LEADS", 5))
     
     # Modelo (Gemini Flash = Otimizado para custo)
-    MODEL_NAME = "gemini-1.5-flash-latest"
+    MODEL_NAME = "gemini-2.5-flash"
     TEMPERATURE = 0.7
 
 config = Config()

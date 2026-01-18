@@ -9,7 +9,7 @@ langchain-google-genai==2.0.0
 langchain-community==0.3.0
 
 # Integrações
-google-generativeai==0.8.0
+google-generativeai==0.7.2
 google-auth==2.35.0
 gspread==6.1.2
 oauth2client==4.1.3
