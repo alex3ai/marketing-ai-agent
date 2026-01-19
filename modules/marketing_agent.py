@@ -39,7 +39,22 @@ llm = ChatGoogleGenerativeAI(
     temperature=config.TEMPERATURE,
     convert_system_message_to_human=True
 )
-
+# === FUNÇÃO AUXILIAR DE RETENTATIVA ===
+def invoke_with_retry(chain, input_data):
+    """Tenta rodar a chain. Se der erro 429 (Cota), espera e tenta de novo."""
+    max_retries = 3
+    for attempt in range(max_retries):
+        try:
+            return chain.invoke(input_data)
+        except Exception as e:
+            error_msg = str(e)
+            if "429" in error_msg or "ResourceExhausted" in error_msg:
+                wait_time = 60 * (attempt + 1) # Espera 60s, depois 120s...
+                print(f"🛑 [Gemini] Cota excedida (429). Dormindo {wait_time}s antes de tentar de novo... (Tentativa {attempt+1}/{max_retries})")
+                time.sleep(wait_time)
+            else:
+                raise e # Se for outro erro, repassa pra frente
+    raise Exception("Falha Fatal: Cota do Gemini excedida após múltiplas tentativas.")
 # ========== FERRAMENTAS ==========
 def _search_web(query: str) -> str:
     try:
@@ -92,7 +107,7 @@ def analysis_node(state: AgentState) -> dict:
     try:
         chain = prompt | llm
         # Limita contexto para economizar tokens e dinheiro
-        response = chain.invoke({
+        response = invoke_with_retry(chain, {
             **state, 
             "search_results": state['search_results'][:4000] 
         })
@@ -139,7 +154,7 @@ def drafting_node(state: AgentState) -> dict:
     
     try:
         chain = prompt | llm
-        response = chain.invoke(state)
+        response = invoke_with_retry(chain, state)
         clean_json = response.content.replace('```json', '').replace('```', '').strip()
         data = json.loads(clean_json)
         return {"email_subject": data['subject'], "email_draft": data['body']}
@@ -161,6 +176,8 @@ def build_marketing_agent() -> StateGraph:
     return workflow.compile()
 
 def process_single_lead(lead_data: dict) -> dict:
+    print("⏳ Pausa estratégica de 60s para respeitar a cota do Gemini...")
+    time.sleep(60)
     start_time = time.time()
     # Inicialização Robusta
     initial_state = {

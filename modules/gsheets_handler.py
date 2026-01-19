@@ -65,19 +65,20 @@ class GoogleSheetsHandler:
             email_content = f"Assunto: {result.get('email_subject', 'N/A')}\n\n{result.get('email_draft', '')}"
             
             # Prepara dados (Sanitização e Limites)
-            # Limite de 50k chars é segurança do Sheets
             status_val = 'Processado' if not result.get('error') else 'Erro'
             score_val = result.get('lead_score', 0)
             analysis_val = str(result.get('analysis_report', ''))[:4000]
             email_val = str(email_content)[:4000]
 
-            # Batch update structure for gspread
+            # --- CORREÇÃO DE COLUNAS AQUI ---
+            # Mapeamento corrigido: D=Status, F=Score, G=Analysis, H=Email
             updates = [
-                {'range': f'E{row_number}', 'values': [[status_val]]},   # Status
-                {'range': f'F{row_number}', 'values': [[score_val]]},    # Score
-                {'range': f'G{row_number}', 'values': [[analysis_val]]}, # Análise
-                {'range': f'H{row_number}', 'values': [[email_val]]}     # Email
+                {'range': f'D{row_number}', 'values': [[status_val]]},   # Coluna D = Status (Corrigido)
+                {'range': f'F{row_number}', 'values': [[score_val]]},    # Coluna F = AI Lead Score
+                {'range': f'G{row_number}', 'values': [[analysis_val]]}, # Coluna G = AI Analysis
+                {'range': f'H{row_number}', 'values': [[email_val]]}     # Coluna H = AI Draft Email
             ]
+            # --------------------------------
             
             self.sheet.batch_update(updates)
             print(f"✅ [Sheets] Lead na linha {row_number} atualizado com sucesso.")
@@ -91,7 +92,11 @@ class GoogleSheetsHandler:
     def mark_as_error(self, row_number: int, error_msg: str):
         """Fallback para marcar erro na planilha se o processamento falhar"""
         try:
-            self.sheet.update_acell(f'E{row_number}', 'Erro')
+            # --- CORREÇÃO DE COLUNAS AQUI ---
+            # Muda de 'E' para 'D' (Status) para não sobrescrever o LinkedIn
+            self.sheet.update_acell(f'D{row_number}', 'Erro')
+            
+            # Mantém o log de erro na coluna G (Analysis) para visibilidade
             self.sheet.update_acell(f'G{row_number}', f"ERRO SISTÊMICO: {error_msg}")
         except Exception as e:
             print(f"🔥 [Sheets] Erro fatal: Não foi possível nem logar o erro na planilha: {e}")
