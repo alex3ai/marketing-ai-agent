@@ -49,11 +49,15 @@ def invoke_with_retry(chain, input_data):
         except Exception as e:
             error_msg = str(e)
             if "429" in error_msg or "ResourceExhausted" in error_msg:
-                wait_time = 60 * (attempt + 1) # Espera 60s, depois 120s...
-                print(f"🛑 [Gemini] Cota excedida (429). Dormindo {wait_time}s antes de tentar de novo... (Tentativa {attempt+1}/{max_retries})")
+                # MUDANÇA AQUI: Aumentamos o multiplicador para 120s (2 minutos)
+                # Tentativa 1: espera 2 min
+                # Tentativa 2: espera 4 min
+                # Tentativa 3: espera 6 min
+                wait_time = 120 * (attempt + 1) 
+                print(f"🛑 [Gemini] Cota excedida. Dormindo {wait_time}s... (Tentativa {attempt+1}/{max_retries})")
                 time.sleep(wait_time)
             else:
-                raise e # Se for outro erro, repassa pra frente
+                raise e
     raise Exception("Falha Fatal: Cota do Gemini excedida após múltiplas tentativas.")
 # ========== FERRAMENTAS ==========
 def _search_web(query: str) -> str:
